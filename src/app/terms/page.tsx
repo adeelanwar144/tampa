@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { withSiteName } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: withSiteName("Terms & Conditions"),
   description:
     "These terms cover Visit In Tampa, what the travel notes are for, and why you should confirm hours and prices before you go. Effective October 22, 2026.",
-};
+  path: "/terms",
+});
 
 const headingClass = "font-display font-700 text-[22px] text-gulf-900 mt-10 mb-3";
 const bodyClass = "text-ink-600 leading-relaxed mb-4";

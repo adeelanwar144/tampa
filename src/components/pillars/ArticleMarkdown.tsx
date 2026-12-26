@@ -18,7 +18,14 @@ function renderInline(text: string): ReactNode[] {
       if (image) {
         nodes.push(
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={key} src={image[2]} alt={image[1]} className="w-full rounded-[10px]" />,
+          <img
+            key={key}
+            src={image[2]}
+            alt={image[1]}
+            width={1200}
+            height={675}
+            className="w-full rounded-[10px]"
+          />,
         );
       }
     } else {
@@ -89,8 +96,8 @@ export function faqJsonLd(markdown: string) {
     "@type": "FAQPage",
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      name: faq.question.replace(/\.{2,}/g, "."),
+      acceptedAnswer: { "@type": "Answer", text: faq.answer.replace(/\.{2,}/g, ".") },
     })),
   };
 }

@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { articleHref, getPublishedArticles, PILLAR_META } from "@/lib/pillars";
+import { articleHref, getPublishedArticles, PILLAR_META, toArticleCard } from "@/lib/pillars";
 import { neighborhoodFromSlug } from "@/data/neighborhood-photos";
 import { articleImage } from "@/components/home/StoryRowCard";
 import { focusRing } from "@/components/layout/nav";
-import type { PillarArticle } from "@/types";
+import type { ArticleCardData } from "@/lib/pillars";
 
-function OverlayCard({ article }: { article: PillarArticle }) {
+function OverlayCard({ article }: { article: ArticleCardData }) {
   const pillar = PILLAR_META[article.pillar];
 
   return (
@@ -38,7 +38,7 @@ function OverlayCard({ article }: { article: PillarArticle }) {
 }
 
 export function FeaturedStory() {
-  const published = getPublishedArticles().slice(0, 3);
+  const published = getPublishedArticles().slice(0, 3).map(toArticleCard);
   const [featured, ...rest] = published;
   if (!featured) return null;
 

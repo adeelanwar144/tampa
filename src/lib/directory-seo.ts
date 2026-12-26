@@ -157,19 +157,46 @@ export function placeMetaTitle(place: Place, peers: Place[] = []): string {
   const streetTwins = twins.filter((peer) => streetTitle(peer) === atStreet);
   if (streetTwins.length === 0) return maybeBrand(atStreet);
 
-  return fitTitle(slugTitle(place));
+  const neighborhood = place.neighborhood?.trim();
+  if (neighborhood) {
+    const withArea = streetTitle(place).replace(/ at .+$/, ` in ${neighborhood}`);
+    if (withArea !== streetTitle(place)) return maybeBrand(fitTitle(withArea));
+  }
+  return maybeBrand(streetTitle(place));
+}
+
+export function placeHeading(place: Place, peers: Place[] = []): string {
+  const name = listingSeoName(place.name);
+  const twins = peers.filter(
+    (peer) => peer.slug !== place.slug && listingSeoName(peer.name) === name,
+  );
+  if (twins.length === 0) return place.name;
+  const street = streetLine(place.address);
+  if (street) return `${place.name} on ${street}`;
+  const neighborhood = place.neighborhood?.trim();
+  if (neighborhood) return `${place.name} in ${neighborhood}`;
+  return place.name;
+}
+
+export function usableStoredTitle(title: string, slug: string): boolean {
+  const value = title.trim();
+  if (value.length === 0 || value.length > 60) return false;
+  if (value.includes(`(${slug})`)) return false;
+  if (/\([a-z0-9]+(?:-[a-z0-9]+)+\)/i.test(value)) return false;
+  return true;
+}
+
+export function usableStoredDescription(description: string, slug: string): boolean {
+  const value = description.trim();
+  if (value.length < 140 || value.length > 155) return false;
+  if (value.includes(`(${slug})`) || value.includes(slug)) return false;
+  if (/filed under/i.test(value)) return false;
+  return true;
 }
 
 export function placeMetaDescription(place: Place, peers: Place[] = [], fact = ""): string {
-  const name = listingSeoName(place.name);
-  const city = placeCity(place.address);
-  const withSlug = peers.some(
-    (peer) =>
-      peer.slug !== place.slug &&
-      listingSeoName(peer.name) === name &&
-      placeCity(peer.address) === city,
-  );
-  return finishFromOptions(placeLeadOptions(place, withSlug, fact), city);
+  void peers;
+  return finishFromOptions(placeLeadOptions(place, fact), placeCity(place.address));
 }
 
 export function categoryMeta(category: CategorySlug, places: Place[], page = 1): {
@@ -314,17 +341,6 @@ function streetTitle(place: Place): string {
   return `${prefix}${truncateName(name, Math.max(8, room))}${tail}`;
 }
 
-function slugTitle(place: Place): string {
-  const street = streetLine(place.address);
-  const prefix = closedPrefix(place);
-  const short = CATEGORY_SEO_SHORT[place.category];
-  const where = street ? `at ${street}` : `in ${placeCity(place.address)}`;
-  const note = ` (${place.slug})`;
-  const tail = `${note}: ${short} ${where}`;
-  const room = TITLE_MAX - prefix.length - tail.length;
-  return `${prefix}${truncateName(listingSeoName(place.name), Math.max(8, room))}${tail}`;
-}
-
 function preferredTitle(place: Place): string {
   const prefix = closedPrefix(place);
   const name = listingSeoName(place.name);
@@ -345,15 +361,15 @@ function preferredTitle(place: Place): string {
   return `${prefix}${truncateName(name, Math.max(8, room))}${tail}`;
 }
 
-function placeLeadOptions(place: Place, withSlug: boolean, fact = ""): string[] {
+function placeLeadOptions(place: Place, fact = ""): string[] {
   const type = typePhrase(place.subcategory || "place");
   const article = /^[aeiou]/i.test(type) ? "an" : "a";
   const category = CATEGORY_SEO_LABEL[place.category];
-  const name = namedForDescription(place, withSlug);
+  const name = namedForDescription(place);
   const detail = fact.trim() || descriptionDetail(place);
   const specifics = detail
-    ? [...factOptions(detail), `Filed under ${category}`]
-    : [`Filed under ${category}`];
+    ? [...factOptions(detail), `${category} listing with address and hours`]
+    : [`${category} listing with address and hours`];
   const city = placeCity(place.address);
   const neighborhood = city === "Tampa" ? place.neighborhood?.trim() : "";
   const { street } = addressParts(place.address || "");
@@ -363,11 +379,9 @@ function placeLeadOptions(place: Place, withSlug: boolean, fact = ""): string[] 
     neighborhood ? `in ${neighborhood}` : "",
     `in ${city}`,
   ].filter((where, index, all) => where && all.indexOf(where) === index);
-  const compactName = withSlug
-    ? `${truncateName(listingSeoName(place.name), 18)} (${place.slug})`
-    : truncateName(listingSeoName(place.name), 28);
+  const compactName = truncateName(listingSeoName(place.name), 28);
   if (isClosedPlace(place)) {
-    const subject = withSlug ? `${name} (${place.slug})` : `${name} is closed`;
+    const subject = `${name} is closed`;
     return specifics.flatMap((specific) =>
       wheres.flatMap((where) => [
         `${subject}. This closed ${type} is ${where}. ${specific}`,
@@ -421,11 +435,9 @@ function isDangling(text: string): boolean {
   return /^(and|or|the|a|an|in|at|of|to|for|with|on|from|by|so|you|can)$/i.test(last);
 }
 
-function namedForDescription(place: Place, withSlug: boolean): string {
+function namedForDescription(place: Place): string {
   const name = listingSeoName(place.name);
-  if (!withSlug) return name.length > 52 ? truncateName(name, 52) : name;
-  const note = ` (${place.slug})`;
-  return `${truncateName(name, Math.max(8, 52 - note.length))}${note}`;
+  return name.length > 52 ? truncateName(name, 52) : name;
 }
 
 function categoryDescription(label: string, places: Place[], page: number): string {

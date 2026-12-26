@@ -7,6 +7,7 @@ import { Footer } from "@/components/layout/Footer";
 import { WeatherWidget } from "@/components/WeatherWidget";
 import { resolveWeatherTips } from "@/lib/resolve-weather-tips";
 import { SITE_NAME, SITE_URL } from "@/config/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const bricolage = localFont({
   src: "../fonts/bricolage-grotesque-latin.woff2",
@@ -34,9 +35,18 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: "website",
     locale: "en_US",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE.url,
+        width: DEFAULT_OG_IMAGE.width,
+        height: DEFAULT_OG_IMAGE.height,
+        alt: DEFAULT_OG_IMAGE.alt,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
     icon: [

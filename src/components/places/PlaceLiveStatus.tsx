@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { Place } from "@/types";
 import { getPlaceStatus, getTodayHoursLabel, PlaceStatus } from "@/lib/listings";
 
@@ -20,50 +17,19 @@ function chipClass(type: PlaceStatus["type"]): string {
   }
 }
 
-/** Time-based status, computed after mount to avoid SSR/client clock mismatch. */
 export function StatusChip({ place }: { place: Place }) {
-  const [status, setStatus] = useState<PlaceStatus | null>(null);
-
-  useEffect(() => {
-    setStatus(getPlaceStatus(place));
-  }, [place]);
-
   if (!place.hours || Object.keys(place.hours).length === 0) return null;
-
-  if (!status) {
-    return <span className={`${CHIP_BASE} bg-gulf-900/80`}>Checking hours</span>;
-  }
-
+  const status = getPlaceStatus(place);
   if (status.type === "no-hours") return null;
-
   return <span className={chipClass(status.type)}>{status.label}</span>;
 }
 
 export function TodayHours({ place }: { place: Place }) {
-  const [label, setLabel] = useState<string | null>(null);
-
-  useEffect(() => {
-    setLabel(getTodayHoursLabel(place));
-  }, [place]);
-
-  return <span className="text-[12px] text-ink-600">Today: {label ?? "—"}</span>;
+  return <span className="text-[12px] text-ink-600">Today: {getTodayHoursLabel(place)}</span>;
 }
 
 export function StatusBadge({ place }: { place: Place }) {
-  const [status, setStatus] = useState<PlaceStatus | null>(null);
-
-  useEffect(() => {
-    setStatus(getPlaceStatus(place));
-  }, [place]);
-
-  if (!status) {
-    return (
-      <span className="inline-flex items-center px-3 py-1 rounded-[var(--radius-pill)] text-sm font-medium bg-gray-50 text-ink-600 border border-line">
-        Checking hours
-      </span>
-    );
-  }
-
+  const status = getPlaceStatus(place);
   const className = [
     "inline-flex items-center px-3 py-1 rounded-[var(--radius-pill)] text-sm font-medium",
     status.type === "open"

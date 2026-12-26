@@ -5,8 +5,10 @@ import { ChevronRight } from "lucide-react";
 import { PlaceCard } from "@/components/places/PlaceCard";
 import { getPlacesInNeighborhood, NEIGHBORHOODS } from "@/lib/listings";
 import { neighborhoodFromSlug, neighborhoodSlug } from "@/data/neighborhoods";
+import { neighborhoodCopy } from "@/data/neighborhood-copy";
 import { SITE_URL } from "@/config/site";
 import { neighborhoodMeta } from "@/lib/directory-seo";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +31,12 @@ export async function generateMetadata({
   const places = await getPlacesInNeighborhood(name);
   const meta = neighborhoodMeta(name, places);
   return {
-    title: meta.title,
-    description: meta.description,
+    ...pageMetadata({
+      title: meta.title,
+      description: meta.description,
+      path: `/neighborhoods/${slug}`,
+      noindex: places.length === 0,
+    }),
     alternates: { canonical: `${SITE_URL}/neighborhoods/${slug}` },
   };
 }
@@ -45,6 +51,7 @@ export default async function NeighborhoodPage({
   if (!name) notFound();
 
   const places = await getPlacesInNeighborhood(name);
+  const copy = neighborhoodCopy(slug);
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -74,17 +81,34 @@ export default async function NeighborhoodPage({
         <h1 className="font-display font-800 text-[38px] md:text-[52px] text-gulf-900 mb-2">
           {name}
         </h1>
+        {copy ? <p className="text-ink-600 mb-4 max-w-3xl leading-relaxed">{copy}</p> : null}
         <p className="text-ink-600 mb-8">
           {places.length} {places.length === 1 ? "place" : "places"} in this neighborhood
         </p>
 
         {places.length === 0 ? (
-          <p className="text-ink-600">No listings yet. Check back soon.</p>
+          <div>
+            <h2 className="font-display font-700 text-[22px] text-gulf-900 mb-3">Listings</h2>
+            <p className="text-ink-600 mb-4">
+              No listings are grouped in {name} yet. Browse the{" "}
+              <Link href="/directory" className="text-gulf-700 underline underline-offset-2">
+                Tampa directory
+              </Link>{" "}
+              or the{" "}
+              <Link href="/neighborhoods" className="text-gulf-700 underline underline-offset-2">
+                other neighborhood pages
+              </Link>{" "}
+              while this list fills in.
+            </p>
+          </div>
         ) : (
-          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-            {places.map((p) => (
-              <PlaceCard key={p.id} place={p} />
-            ))}
+          <div>
+            <h2 className="font-display font-700 text-[22px] text-gulf-900 mb-5">Places in {name}</h2>
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+              {places.map((p) => (
+                <PlaceCard key={p.id} place={p} />
+              ))}
+            </div>
           </div>
         )}
       </div>

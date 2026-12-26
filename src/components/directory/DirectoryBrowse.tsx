@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { FilterBar } from "@/components/places/FilterBar";
 import { PlaceCard } from "@/components/places/PlaceCard";
 import { PlacesPagination } from "@/components/places/PlacesPagination";
@@ -34,6 +35,7 @@ export async function DirectoryBrowse({
   const basePath = category ? `/directory/${category}` : "/directory";
 
   const result = await getFilteredPlaces({ category, neighborhood, q, open, sort, page });
+  if (page > result.totalPages) notFound();
   const heading = category ? CATEGORY_LABELS[category] : "Directory";
   const guides = category === "hotels-lodging" ? getArticlesByCategory("Hotels & Lodging") : [];
 
@@ -60,6 +62,11 @@ export async function DirectoryBrowse({
           <h1 className="font-display text-[34px] font-bold leading-[1.12] tracking-[-0.02em] text-white md:text-[44px]">
             {heading}
           </h1>
+          <p className="mx-auto mt-3 max-w-[640px] text-[16px] text-[#CFE4E6]">
+            {category
+              ? `${heading} listings around Tampa, with addresses, photos, and hours when I have them.`
+              : "Browse Tampa restaurants, shops, parks, hotels, and services. Each listing keeps the address, photos, and practical notes in one place."}
+          </p>
         </div>
       </section>
 

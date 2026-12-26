@@ -10,7 +10,7 @@ export default function NotFound() {
         We couldn&apos;t find that page. The listing may have been removed, or the URL might be off.
       </p>
       <Link
-        href="/places"
+        href="/directory"
         className="px-6 py-3 rounded-[var(--radius-btn)] bg-gulf-700 text-white font-medium text-sm hover:bg-gulf-500 transition-hover"
       >
         Browse the directory

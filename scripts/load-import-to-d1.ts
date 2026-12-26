@@ -43,8 +43,19 @@ function stagingFiles(only?: string) {
   });
 }
 
+function duplicateBusinessKey(phone: string | null | undefined, address: string | null | undefined) {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  const normalized = (address ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  if (!digits || !normalized) return "";
+  return `${digits}|${normalized}`;
+}
+
 function buildSql(files: StagingFile[]) {
   const usedSlugs = new Set<string>();
+  const usedBusinessKeys = new Set<string>();
   const statements: string[] = ["PRAGMA foreign_keys = ON;"];
   const summary: Record<
     string,
@@ -67,6 +78,11 @@ function buildSql(files: StagingFile[]) {
     let images = 0;
     let reviews = 0;
     for (const place of operational) {
+      const businessKey = duplicateBusinessKey(place.phone, place.formattedAddress);
+      if (businessKey && usedBusinessKeys.has(businessKey)) {
+        continue;
+      }
+      if (businessKey) usedBusinessKeys.add(businessKey);
       const slug = uniqueSlug(place.name, usedSlugs);
       statements.push(`INSERT INTO places (
   id, place_id, slug, name, neighborhood_slug, micro_area, formatted_address,

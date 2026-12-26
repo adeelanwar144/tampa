@@ -1,7 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { DirectoryBrowse, type DirectorySearchParams } from "@/components/directory/DirectoryBrowse";
-import { CATEGORY_LABELS, getPlacesByCategory, isOpenNow } from "@/lib/listings";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { CATEGORY_LABELS, getFilteredPlaces, getPlacesByCategory, isOpenNow } from "@/lib/listings";
+import { breadcrumbJsonLd, collectionJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/config/site";
 import {
   CATEGORY_SEO_LABEL,
@@ -76,5 +78,44 @@ export default async function DirectoryCategoryPage({
   if (!VALID_CATEGORIES.includes(category as CategorySlug)) notFound();
 
   const sp = await searchParams;
-  return <DirectoryBrowse category={category as CategorySlug} searchParams={sp} />;
+  if (sp.category) {
+    const params = new URLSearchParams();
+    if (sp.neighborhood) params.set("neighborhood", sp.neighborhood);
+    if (sp.q) params.set("q", sp.q);
+    if (sp.open === "true") params.set("open", "true");
+    if (sp.sort && sp.sort !== "best-overall") params.set("sort", sp.sort);
+    if (sp.page && sp.page !== "1") params.set("page", sp.page);
+    const qs = params.toString();
+    redirect(`/directory/${category}${qs ? `?${qs}` : ""}`);
+  }
+  const page = parsePage(sp.page);
+  const result = await getFilteredPlaces({
+    category: category as CategorySlug,
+    neighborhood: sp.neighborhood,
+    q: sp.q,
+    open: sp.open === "true",
+    page,
+  });
+  if (page > result.totalPages) notFound();
+
+  const label = CATEGORY_LABELS[category as CategorySlug];
+  return (
+    <>
+      <JsonLd
+        data={collectionJsonLd({
+          name: `${label} in Tampa`,
+          description: `${label} listings in the Tampa directory.`,
+          path: `/directory/${category}`,
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Directory", path: "/directory" },
+          { name: label, path: `/directory/${category}` },
+        ])}
+      />
+      <DirectoryBrowse category={category as CategorySlug} searchParams={sp} />
+    </>
+  );
 }

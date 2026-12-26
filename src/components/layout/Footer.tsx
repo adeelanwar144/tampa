@@ -34,6 +34,8 @@ const FOOTER_NAV = [
     heading: "Legal",
     links: [
       { label: "About Me", href: "/about" },
+      { label: "Editorial policy", href: "/editorial-policy" },
+      { label: "Disclaimer", href: "/disclaimer" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Conditions", href: "/terms" },
       { label: "Contact Me", href: "/contact" },
@@ -49,10 +51,11 @@ export function Footer() {
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <div className="marigold-rule pt-3 mb-3">
               <Image
-                src="/brand/logo-light.png"
+                src="/brand/logo-light.webp"
                 alt={SITE_NAME}
-                width={798}
-                height={358}
+                width={356}
+                height={160}
+                sizes="178px"
                 style={{ width: "auto", height: "72px" }}
                 className="h-[72px] w-auto max-w-full object-contain"
               />
@@ -60,7 +63,12 @@ export function Footer() {
             <p className="text-sm leading-relaxed text-white/60 max-w-[220px]">
               An independent guide to eating, drinking, and getting outside in Tampa, Florida.
             </p>
-            <p className="mt-2 text-sm text-white/50">By Ben</p>
+            <p className="mt-2 text-sm text-white/50">
+              By{" "}
+              <Link href="/about" className="hover:text-white/70">
+                Ben Hayes
+              </Link>
+            </p>
           </div>
 
           {FOOTER_NAV.map((col) => (

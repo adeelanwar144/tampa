@@ -48,7 +48,7 @@ export function HeroSearchCard() {
     params.delete("page");
     const qs = params.toString();
     startTransition(() => {
-      router.push(`/places${qs ? `?${qs}` : ""}`);
+      router.push(`/directory${qs ? `?${qs}` : ""}`);
     });
   }
 

@@ -97,13 +97,13 @@ async function sitemapUrls(): Promise<SitemapUrl[]> {
     "/shopping",
     "/guides",
     "/directory",
-    "/search",
     "/about",
     "/contact",
     "/getting-around",
     "/privacy-policy",
     "/terms",
-    "/places",
+    "/editorial-policy",
+    "/disclaimer",
   ]
     .filter((path) => {
       const pillar = path.replace(/^\//, "") as PillarSlug;
@@ -111,17 +111,18 @@ async function sitemapUrls(): Promise<SitemapUrl[]> {
     })
     .map((path) => {
       const route = path || "/";
+      const loc = path === "" ? `${base}/` : `${base}${path}`;
       const dataTimes =
         path === ""
           ? articleTimes
-          : path === "/places" || path === "/directory"
+          : path === "/directory"
             ? allPlaceTimes
             : path === "/neighborhoods"
               ? [...allPlaceTimes, ...getArticlesByCategory("Neighborhoods & Areas").map(articleDateModified)]
               : PILLAR_PATHS.has(path)
                 ? getArticlesByPillar(path.slice(1) as PillarSlug).map(articleDateModified)
                 : [];
-      return { loc: `${base}${path}`, lastmod: latestModified([COPY_REVISED_AT[route], ...dataTimes]) };
+      return { loc, lastmod: latestModified([COPY_REVISED_AT[route], ...dataTimes]) };
     });
 
   const directoryCategories = Object.keys(CATEGORY_LABELS).map((category) => ({
@@ -139,12 +140,16 @@ async function sitemapUrls(): Promise<SitemapUrl[]> {
     lastmod: latestModified([articleDateModified(article)]),
   }));
 
-  const neighborhoods = NEIGHBORHOODS.map((name) => {
+  const neighborhoods = NEIGHBORHOODS.flatMap((name) => {
     const slug = neighborhoodSlug(name);
-    return {
-      loc: `${base}/neighborhoods/${slug}`,
-      lastmod: latestModified([COPY_REVISED_AT["/directory"], ...placeTimes(places, undefined, slug)]),
-    };
+    const neighborhoodPlaces = places.filter((place) => place.neighborhoodSlug === slug);
+    if (neighborhoodPlaces.length === 0) return [];
+    return [
+      {
+        loc: `${base}/neighborhoods/${slug}`,
+        lastmod: latestModified([COPY_REVISED_AT["/directory"], ...placeTimes(places, undefined, slug)]),
+      },
+    ];
   });
 
   return [...staticRoutes, ...directoryCategories, ...placeRoutes, ...articles, ...neighborhoods];
