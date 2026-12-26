@@ -11,7 +11,14 @@ import {
   getPlaceTimeParts,
   CATEGORY_LABELS,
 } from "@/lib/listings";
-import { placeMetaDescription, placeMetaTitle } from "@/lib/directory-seo";
+import {
+  placeHeading,
+  placeMetaDescription,
+  placeMetaTitle,
+  usableStoredDescription,
+  usableStoredTitle,
+} from "@/lib/directory-seo";
+import { DEFAULT_OG_IMAGE, websiteHref } from "@/lib/seo";
 import { extractListingFact } from "@/lib/listing-fact";
 import { getListingContent, type ListingDayHours, type ListingSeoContent } from "@/lib/listing-content";
 import { faqJsonLd, placeJsonLd } from "@/lib/place-jsonld";
@@ -45,13 +52,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const storedTitle = listing?.metaTitle.trim() ?? "";
   const storedDescription = listing?.metaDescription.trim() ?? "";
-  const title = storedTitle.length > 0 && storedTitle.length <= 60 ? storedTitle : placeMetaTitle(place, peers);
+  const title = usableStoredTitle(storedTitle, place.slug) ? storedTitle : placeMetaTitle(place, peers);
   const fact = listing ? extractListingFact(listing.contentHtml, place.name) : "";
-  const description =
-    storedDescription.length >= 140 && storedDescription.length <= 155
-      ? storedDescription
-      : placeMetaDescription(place, peers, fact);
+  const description = usableStoredDescription(storedDescription, place.slug)
+    ? storedDescription
+    : placeMetaDescription(place, peers, fact);
   const canonical = `${SITE_URL}/places/${place.slug}`;
+  const image = place.images[0] || DEFAULT_OG_IMAGE.url;
 
   return {
     title,
@@ -61,10 +68,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: canonical,
-      images: place.images[0] ? [{ url: place.images[0] }] : [],
+      images: [{ url: image }],
       type: "article",
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -109,7 +116,9 @@ export default async function PlaceDetailPage({ params }: Props) {
   const [place, listingContent] = await Promise.all([getPlaceBySlug(slug), getListingContent(slug)]);
   if (!place) notFound();
 
-  const related = await getRelatedPlaces(place, 3);
+  const [related, peers] = await Promise.all([getRelatedPlaces(place, 3), getPlaceNamePeers(place)]);
+  const heading = placeHeading(place, peers);
+  const website = websiteHref(place.website);
   const now = new Date();
   const { dayOfWeek: todayIdx } = getPlaceTimeParts(place, now);
 
@@ -139,12 +148,12 @@ export default async function PlaceDetailPage({ params }: Props) {
 
   const breadcrumbItems = [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Places", item: `${SITE_URL}/places` },
+    { "@type": "ListItem", position: 2, name: "Directory", item: `${SITE_URL}/directory` },
     {
       "@type": "ListItem",
       position: 3,
       name: CATEGORY_LABELS[place.category],
-      item: `${SITE_URL}/places?category=${place.category}`,
+      item: `${SITE_URL}/directory/${place.category}`,
     },
     ...(neighborhoodHref
       ? [
@@ -181,9 +190,9 @@ export default async function PlaceDetailPage({ params }: Props) {
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-ink-600 mb-6 flex-wrap">
           <Link href="/" className="hover:text-gulf-700 transition-hover">Home</Link>
           <ChevronRight size={14} className="opacity-40" />
-          <Link href="/places" className="hover:text-gulf-700 transition-hover">Places</Link>
+          <Link href="/directory" className="hover:text-gulf-700 transition-hover">Directory</Link>
           <ChevronRight size={14} className="opacity-40" />
-          <Link href={`/places?category=${place.category}`} className="hover:text-gulf-700 transition-hover">
+          <Link href={`/directory/${place.category}`} className="hover:text-gulf-700 transition-hover">
             {CATEGORY_LABELS[place.category]}
           </Link>
           {neighborhoodHref ? (
@@ -209,6 +218,7 @@ export default async function PlaceDetailPage({ params }: Props) {
                     fill
                     className="object-cover"
                     priority
+                    fetchPriority="high"
                     sizes="(max-width: 1024px) 100vw, 66vw"
                   />
                 )}
@@ -239,7 +249,7 @@ export default async function PlaceDetailPage({ params }: Props) {
                   .join(" · ")}
               </p>
               <h1 className="font-display font-800 text-[38px] leading-tight text-gulf-900 mb-3">
-                {place.name}
+                {heading}
               </h1>
 
               <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-sm text-ink-600 mb-4">
@@ -313,6 +323,25 @@ export default async function PlaceDetailPage({ params }: Props) {
                 ))}
               </div>
             )}
+
+            {!listingContent ? (
+              <section className="mb-8">
+                <h2 className="font-display font-700 text-[22px] text-gulf-900 mb-3">
+                  Plan a visit to {place.name}
+                </h2>
+                <p className="text-ink-600 leading-relaxed text-base mb-3">
+                  {place.name} is listed as {place.subcategory || CATEGORY_LABELS[place.category]}
+                  {place.neighborhood ? ` in ${place.neighborhood}` : ""}
+                  {place.address ? ` at ${place.address}` : " in Tampa"}. Use this page for the
+                  address, phone, photos, and hours before you go.
+                </p>
+                <p className="text-ink-600 leading-relaxed text-base">
+                  Hours and services change, so confirm with the business if the trip depends on a
+                  specific opening time. Nearby listings in the same category are linked below when
+                  I have them.
+                </p>
+              </section>
+            ) : null}
 
             {listingContent ? <ListingSeoBody html={listingContent.contentHtml} /> : null}
             {listingContent ? <ListingFaq items={listingContent.faq} /> : null}
@@ -455,11 +484,11 @@ export default async function PlaceDetailPage({ params }: Props) {
                   </div>
                 )}
 
-                {place.website && (
+                {website && (
                   <div>
                     <p className="text-xs font-medium text-ink-600 mb-1">Website</p>
                     <a
-                      href={place.website}
+                      href={website}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-sm text-gulf-700 hover:text-gulf-500 transition-hover"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/config/site";
+import { absoluteUrl, canonicalPath } from "@/lib/seo";
 import { articleDateModified, articleHref, getAllPublishedArticles, getArticleBySlug } from "@/lib/pillars";
 import type { PillarSlug } from "@/types";
 
@@ -19,7 +20,8 @@ export async function articleMetadata(
 
   const title = article.metaTitle || article.title;
   const description = article.metaDescription || article.dek;
-  const url = articleHref(article);
+  const url = canonicalPath(articleHref(article));
+  const image = article.coverImage ? absoluteUrl(article.coverImage) : undefined;
 
   return {
     title,
@@ -35,15 +37,13 @@ export async function articleMetadata(
       publishedTime: article.publishedAt,
       modifiedTime: articleDateModified(article),
       authors: ["Ben Hayes"],
-      images: article.coverImage
-        ? [{ url: article.coverImage, alt: article.coverAlt || article.title }]
-        : undefined,
+      images: image ? [{ url: image, alt: article.coverAlt || article.title }] : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: article.coverImage ? [article.coverImage] : undefined,
+      images: image ? [image] : undefined,
     },
   };
 }

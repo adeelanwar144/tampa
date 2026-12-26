@@ -2,11 +2,15 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ArticleCard } from "@/components/pillars/ArticleCard";
+import { RelatedCluster } from "@/components/pillars/RelatedCluster";
 import { faqJsonLd } from "@/components/pillars/ArticleMarkdown";
 import { eventJsonLd } from "@/lib/event-dates";
 import { articleDateModified, articleHref, getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
 import type { PillarArticle } from "@/types";
 import { SITE_NAME, SITE_URL } from "@/config/site";
+import { absoluteUrl, breadcrumbJsonLd, PUBLISHER_LOGO_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import Link from "next/link";
 
 export function ArticleLayout({
   article,
@@ -35,7 +39,7 @@ export function ArticleLayout({
     description: article.metaDescription || article.dek,
     datePublished: article.publishedAt,
     dateModified: modifiedAt,
-    image: article.coverImage ? [article.coverImage] : undefined,
+    image: article.coverImage ? [absoluteUrl(article.coverImage)] : undefined,
     mainEntityOfPage: `${SITE_URL}${articleHref(article)}`,
     author: {
       "@type": "Person",
@@ -46,14 +50,24 @@ export function ArticleLayout({
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: PUBLISHER_LOGO_URL,
+      },
     },
   };
+  const crumbs = breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: pillar.title, path: pillar.href },
+    { name: article.title, path: articleHref(article) },
+  ]);
   const faqs = faqJsonLd(article.body);
   const eventLd = eventJsonLd(article);
 
   return (
     <article className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
+      <JsonLd data={articleLd} />
+      <JsonLd data={crumbs} />
       {eventLd ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventLd) }} />
       ) : null}
@@ -76,7 +90,11 @@ export function ArticleLayout({
       </h1>
       <p className="text-lg text-ink-600 mb-2">{article.dek}</p>
       <p className="text-sm text-ink-600 mb-6">
-        By Ben · {article.updatedAt ? `Last updated ${published}` : published}
+        By{" "}
+        <Link href="/about" className="text-gulf-700 underline underline-offset-2">
+          Ben Hayes
+        </Link>{" "}
+        · {article.updatedAt ? `Last updated ${published}` : published}
         {article.readTime ? ` · ${article.readTime}` : ""}
       </p>
 
@@ -90,6 +108,7 @@ export function ArticleLayout({
               className="object-cover"
               sizes="(max-width: 768px) 100vw, 768px"
               priority
+              fetchPriority="high"
             />
           </div>
           {article.coverCredit ? (
@@ -99,6 +118,8 @@ export function ArticleLayout({
       ) : null}
 
       <div className="text-ink-600 leading-relaxed">{children}</div>
+
+      <RelatedCluster slug={article.slug} />
 
       {more.length > 0 ? (
         <section className="mt-16 pt-10 border-t border-line">

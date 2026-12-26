@@ -18,7 +18,7 @@ const PILLAR_FALLBACK: Record<string, string> = {
     "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=400&q=80",
 };
 
-export function articleImage(article: PillarArticle) {
+export function articleImage(article: Pick<PillarArticle, "coverImage" | "coverAlt" | "slug" | "pillar" | "title">) {
   if (article.coverImage) return article.coverImage;
   console.warn(`No featured image for ${article.slug}; using ${article.pillar} default.`);
   return PILLAR_FALLBACK[article.pillar];

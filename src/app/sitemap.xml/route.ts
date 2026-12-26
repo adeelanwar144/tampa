@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const SITEMAP_TTL_SECONDS = 20 * 60;
 
 export async function GET() {
-  const { value, hit } = await cachedListingResult("sitemap-xml-v1", SITEMAP_TTL_SECONDS, buildSitemapXml);
+  const { value, hit } = await cachedListingResult("sitemap-xml-v2", SITEMAP_TTL_SECONDS, buildSitemapXml);
   return new Response(value, {
     headers: {
       "content-type": "application/xml; charset=utf-8",

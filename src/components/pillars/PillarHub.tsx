@@ -1,13 +1,20 @@
 import { ArticleCard } from "@/components/pillars/ArticleCard";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { articleHref } from "@/lib/pillars";
+import { breadcrumbJsonLd, collectionJsonLd } from "@/lib/seo";
 import type { PillarArticle } from "@/types";
 
 export function PillarHub({
   title,
   dek,
+  intro,
+  path,
   articles,
 }: {
   title: string;
   dek: string;
+  intro?: string;
+  path: string;
   articles: PillarArticle[];
 }) {
   const groups = new Map<string, PillarArticle[]>();
@@ -22,6 +29,23 @@ export function PillarHub({
 
   return (
     <>
+      <JsonLd
+        data={collectionJsonLd({
+          name: title,
+          description: dek,
+          path,
+          items: articles.map((article) => ({
+            name: article.title,
+            path: articleHref(article),
+          })),
+        })}
+      />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: title, path },
+        ])}
+      />
       <section
         className="w-full pt-8 pb-10 md:pt-10 md:pb-12"
         style={{
@@ -41,6 +65,9 @@ export function PillarHub({
       </section>
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        {intro ? (
+          <p className="mx-auto mb-10 max-w-3xl text-ink-600 leading-relaxed">{intro}</p>
+        ) : null}
         {articles.length === 0 ? (
           <div className="py-16 text-center">
             <p className="text-ink-600">More soon.</p>
@@ -59,10 +86,13 @@ export function PillarHub({
             ))}
           </div>
         ) : (
-          <div className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-            {articles.map((article) => (
-              <ArticleCard key={`${article.pillar}-${article.slug}`} article={article} />
-            ))}
+          <div>
+            <h2 className="font-display font-700 text-[22px] text-gulf-900 mb-5">Guides</h2>
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+              {articles.map((article) => (
+                <ArticleCard key={`${article.pillar}-${article.slug}`} article={article} />
+              ))}
+            </div>
           </div>
         )}
       </section>

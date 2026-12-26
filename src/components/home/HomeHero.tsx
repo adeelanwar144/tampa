@@ -18,6 +18,7 @@ export function HomeHero() {
         alt="Downtown Tampa skyline across the water at night"
         fill
         priority
+        fetchPriority="high"
         className="object-cover"
         sizes="100vw"
       />
@@ -46,13 +47,18 @@ export function HomeHero() {
           <p className="text-[16px] md:text-[19px] text-[#E3EFF0] mt-3 max-w-[480px]">
             Stories, spots, and honest opinions from people who actually live here.
           </p>
-          <p className="mt-2 text-[14px] text-[#E3EFF0]">By Ben</p>
-          <a
-            href="/places"
+          <p className="mt-2 text-[14px] text-[#E3EFF0]">
+            By{" "}
+            <Link href="/about" className="text-[#E3EFF0] underline underline-offset-2 hover:text-white">
+              Ben Hayes
+            </Link>
+          </p>
+          <Link
+            href="/directory"
             className="mt-6 inline-block text-[14px] text-[#E3EFF0] hover:text-white"
           >
             Start exploring ↓
-          </a>
+          </Link>
         </div>
       </div>
     </section>

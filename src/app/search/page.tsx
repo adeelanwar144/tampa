@@ -4,16 +4,26 @@ import { searchPlaces, getAllGuides } from "@/lib/listings";
 import Link from "next/link";
 import Image from "next/image";
 import { SearchForm } from "./SearchForm";
-import { SITE_URL, withSiteName } from "@/config/site";
+import { withSiteName } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: withSiteName("Search"),
-  description:
-    "Search the places and guides on Visit In Tampa. A neighborhood, a cuisine, or a business name will get you to the address, photos, and tips.",
-  alternates: { canonical: `${SITE_URL}/search` },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  return pageMetadata({
+    title: withSiteName(q ? `Search: ${q}` : "Search"),
+    description:
+      "Search the places and guides on Visit In Tampa. A neighborhood, a cuisine, or a business name will get you to the address, photos, and tips.",
+    path: "/search",
+    noindex: true,
+  });
+}
 
 interface SearchParams {
   q?: string;
@@ -64,7 +74,7 @@ export default async function SearchPage({
             No results for &quot;{sp.q}&quot;. Try different words, or browse all places.
           </p>
           <Link
-            href="/places"
+            href="/directory"
             className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-gulf-700 text-white text-sm font-medium hover:bg-gulf-500 transition-hover"
           >
             Browse all places

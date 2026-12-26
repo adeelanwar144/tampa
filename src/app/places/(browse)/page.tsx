@@ -246,13 +246,13 @@ function EmptyState({
       </p>
       <div className="flex flex-wrap gap-3 justify-center mt-2">
         <Link
-          href="/places"
+          href="/directory"
           className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-white border border-line text-sm font-medium text-gulf-700 hover:border-gulf-500 transition-hover"
         >
           Clear filters
         </Link>
         <Link
-          href="/places"
+          href="/directory"
           className="px-5 py-2.5 rounded-[var(--radius-btn)] bg-gulf-700 text-white text-sm font-medium hover:bg-gulf-500 transition-hover"
         >
           Browse all places

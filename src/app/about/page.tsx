@@ -12,7 +12,7 @@ const ABOUT_IMAGE_ALT =
   "Ben Hayes in an olive bomber jacket and white henley, standing by windows with palm trees and a yellow taxi outside.";
 
 const description =
-  "Hi, I’m Ben Hayes. and I run Visit In Tampa. From November 2025 to May 2026, I spent about six months in Tampa, staying with my aunt and cousins.";
+  "Hi, I’m Ben Hayes, and I run Visit In Tampa. From November 2025 to May 2026, I spent about six months in Tampa, staying with my aunt and cousins.";
 
 const pageTitle = `About Me — ${SITE_NAME}`;
 const personId = `${SITE_URL}/#ben-hayes`;
@@ -21,6 +21,7 @@ const websiteId = `${SITE_URL}/#website`;
 export const metadata: Metadata = {
   title: pageTitle,
   description,
+  alternates: { canonical: `${SITE_URL}${ABOUT_PATH}` },
   openGraph: {
     title: pageTitle,
     description,
@@ -115,7 +116,7 @@ export default function AboutPage() {
             </h1>
             <div className="mt-5 space-y-4 leading-relaxed text-ink-600">
               <p className="text-lg">
-                Hi, I’m <strong className={strongClass}>Ben Hayes</strong>. and I run Visit In Tampa.
+                Hi, I’m <strong className={strongClass}>Ben Hayes</strong>, and I run Visit In Tampa.
               </p>
               <p>
                 From November 2025 to May 2026, I spent about six months in Tampa, staying with my
@@ -152,9 +153,26 @@ export default function AboutPage() {
           <li>Shopping and local services</li>
         </ul>
         <p className={bodyClass}>
-          <strong className={strongClass}>
-            [Optional: link 2–3 of your best articles here, e.g. “Start with my guide to Ybor City”]
-          </strong>
+          Start with{" "}
+          <Link href="/guides/ybor-city-tampa-fl-33605" className="text-gulf-700 underline underline-offset-2">
+            my Ybor City guide
+          </Link>
+          ,{" "}
+          <Link href="/things-to-do/things-to-do-in-tampa" className="text-gulf-700 underline underline-offset-2">
+            things to do in Tampa
+          </Link>
+          , or{" "}
+          <Link href="/guides/tampa-hotels" className="text-gulf-700 underline underline-offset-2">
+            where to stay
+          </Link>
+          .
+        </p>
+        <p className={bodyClass}>
+          I also keep an{" "}
+          <Link href="/editorial-policy" className="text-gulf-700 underline underline-offset-2">
+            editorial policy
+          </Link>{" "}
+          for how guides are researched, updated, and corrected.
         </p>
 
         <h2 className={headingClass}>How I write each guide</h2>

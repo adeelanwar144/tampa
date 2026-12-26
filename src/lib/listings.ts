@@ -6,6 +6,7 @@ import {
   neighborhoodSlug as slugifyNeighborhood,
 } from "@/data/neighborhoods";
 import { getDb } from "@/lib/d1";
+import { DROPPED_PLACE_SLUGS } from "@/config/place-redirects";
 import { cachedListingData } from "@/lib/listing-cache";
 import {
   Place,
@@ -284,7 +285,8 @@ const CARD_SELECT = `
   FROM places
 `.replace(/\s+/g, " ").trim();
 
-const PUBLISHED_SQL = `status = 'published' AND COALESCE(listing_quarantined, 0) = 0`;
+const DROPPED_PLACE_SQL = [...DROPPED_PLACE_SLUGS].map((slug) => `'${slug}'`).join(", ");
+const PUBLISHED_SQL = `status = 'published' AND COALESCE(listing_quarantined, 0) = 0 AND slug NOT IN (${DROPPED_PLACE_SQL})`;
 
 function placeFromRow(row: PlaceRow, images: ImageRow[], reviews: ReviewRow[]): Place {
   const photoKeys = images
@@ -784,29 +786,38 @@ export async function getPlaceNamePeers(place: Place): Promise<Place[]> {
 }
 
 export async function getRelatedPlaces(place: Place, count = 3): Promise<Place[]> {
-  if (!place.neighborhoodSlug && !place.neighborhood) return [];
   const db = await getDb();
   const neighborhoodSlug =
     place.neighborhoodSlug ?? (place.neighborhood ? slugifyNeighborhood(place.neighborhood) : null);
-  if (!neighborhoodSlug) return [];
 
   if (!db) {
-    const pool = seedAsPlaces().filter(
-      (peer) => peer.id !== place.id && peer.neighborhoodSlug === neighborhoodSlug,
-    );
+    const pool = seedAsPlaces().filter((peer) => {
+      if (peer.id === place.id) return false;
+      if (neighborhoodSlug) return peer.neighborhoodSlug === neighborhoodSlug;
+      return peer.category === place.category;
+    });
     return sortPlaces(pool, "best-overall").slice(0, count);
   }
 
-  const result = await db
-    .prepare(
-      `${CARD_SELECT}
-       WHERE neighborhood_slug = ? AND id != ? AND ${PUBLISHED_SQL}
-       ORDER BY ${orderBySql("best-overall")}
-       LIMIT 6`,
-    )
-    .bind(neighborhoodSlug, place.id)
-    .all<PlaceRow>();
-  return ((result.results ?? []) as PlaceRow[]).map(placeFromCardRow).slice(0, count);
+  if (neighborhoodSlug) {
+    const result = await db
+      .prepare(
+        `${CARD_SELECT}
+         WHERE neighborhood_slug = ? AND id != ? AND ${PUBLISHED_SQL}
+         ORDER BY ${orderBySql("best-overall")}
+         LIMIT 6`,
+      )
+      .bind(neighborhoodSlug, place.id)
+      .all<PlaceRow>();
+    const nearby = ((result.results ?? []) as PlaceRow[]).map(placeFromCardRow);
+    if (nearby.length > 0) return nearby.slice(0, count);
+  }
+
+  const fallback = await queryPlaceCards(buildListWhere({ category: place.category }), {
+    sort: "best-overall",
+    limit: count + 4,
+  });
+  return fallback.filter((peer) => peer.id !== place.id).slice(0, count);
 }
 
 export async function getFeaturedPlaces(count = 6): Promise<Place[]> {
@@ -935,12 +946,14 @@ async function loadSitemapPlaces(): Promise<PlaceSitemapEntry[]> {
     neighborhood_slug: string;
     primary_type: string | null;
   }>;
-  return rows.map((row) => ({
-    slug: row.slug,
-    updatedAt: row.updated_at,
-    category: categoryFromType(row.primary_type),
-    neighborhoodSlug: row.neighborhood_slug || null,
-  }));
+  return rows
+    .filter((row) => !DROPPED_PLACE_SLUGS.has(row.slug))
+    .map((row) => ({
+      slug: row.slug,
+      updatedAt: row.updated_at,
+      category: categoryFromType(row.primary_type),
+      neighborhoodSlug: row.neighborhood_slug || null,
+    }));
 }
 
 export async function getSitemapPlaces(): Promise<PlaceSitemapEntry[]> {

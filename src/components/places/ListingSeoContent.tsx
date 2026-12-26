@@ -23,7 +23,7 @@ export function ListingFaq({ items }: { items: ListingFaqItem[] }) {
             <summary className="cursor-pointer font-display font-700 text-gulf-900">
               {item.q}
             </summary>
-            <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.a}</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.a.replace(/\.{2,}/g, ".")}</p>
           </details>
         ))}
       </div>

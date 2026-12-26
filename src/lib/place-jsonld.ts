@@ -69,15 +69,6 @@ export function placeJsonLd(place: Place, listing?: ListingSeoContent | null) {
     telephone: place.phone || undefined,
     url: place.website || undefined,
     ...(hours.length ? { openingHoursSpecification: hours } : {}),
-    ...(place.rating > 0 && place.reviewCount > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: place.rating,
-            reviewCount: place.reviewCount,
-          },
-        }
-      : {}),
     ...(place.neighborhood
       ? { containedInPlace: { "@type": "Place", name: place.neighborhood } }
       : {}),
@@ -91,8 +82,8 @@ export function faqJsonLd(faq: Array<{ q: string; a: string }>) {
     "@type": "FAQPage",
     mainEntity: faq.map((item) => ({
       "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
+      name: item.q.replace(/\.{2,}/g, "."),
+      acceptedAnswer: { "@type": "Answer", text: item.a.replace(/\.{2,}/g, ".") },
     })),
   };
 }

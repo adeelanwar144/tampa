@@ -84,6 +84,40 @@ export function getArticleBySlug(pillar: PillarSlug, slug: string): PillarArticl
   return articles.find((article) => article.pillar === pillar && article.slug === slug);
 }
 
-export function articleHref(article: PillarArticle) {
+export function articleHref(article: Pick<PillarArticle, "pillar" | "slug">) {
   return `/${article.pillar}/${article.slug}`;
+}
+
+/** Homepage cards only need listing fields. Full article bodies stay off the client payload. */
+export type ArticleCardData = Pick<
+  PillarArticle,
+  | "slug"
+  | "pillar"
+  | "title"
+  | "dek"
+  | "neighborhoodSlug"
+  | "publishedAt"
+  | "updatedAt"
+  | "coverImage"
+  | "coverAlt"
+  | "readTime"
+  | "plannerCategory"
+  | "metaDescription"
+>;
+
+export function toArticleCard(article: PillarArticle): ArticleCardData {
+  return {
+    slug: article.slug,
+    pillar: article.pillar,
+    title: article.title,
+    dek: article.dek,
+    neighborhoodSlug: article.neighborhoodSlug,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    coverImage: article.coverImage,
+    coverAlt: article.coverAlt,
+    readTime: article.readTime,
+    plannerCategory: article.plannerCategory,
+    metaDescription: article.metaDescription,
+  };
 }

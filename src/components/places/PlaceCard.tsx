@@ -104,7 +104,7 @@ export function PlaceCard({ place }: { place: Place }) {
             aria-hidden="true"
             className="text-[12px] font-medium text-gulf-700 hover:text-gulf-500 transition-hover"
           >
-            View details
+            {place.name}
           </Link>
         </div>
       </div>

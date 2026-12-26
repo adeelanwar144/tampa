@@ -5,10 +5,9 @@ import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { articleHref } from "@/lib/pillars";
+import { articleHref, type ArticleCardData } from "@/lib/pillars";
 import { articleImage } from "@/components/home/StoryRowCard";
 import { focusRing } from "@/components/layout/nav";
-import type { PillarArticle } from "@/types";
 
 const BLUR =
   "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Crect width='16' height='10' fill='%23DCE4E3'/%3E%3C/svg%3E";
@@ -16,19 +15,14 @@ const BLUR =
 const SLIDE =
   "min-w-0 shrink-0 grow-0 basis-[86.956%] sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)] xl:basis-[calc((100%-4.5rem)/4)]";
 
-function wordCount(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function readLabel(article: PillarArticle): string {
-  const minutes = Math.max(1, Math.round(wordCount(article.body || article.dek) / 230));
+function readLabel(article: ArticleCardData): string {
   const date = new Date(article.publishedAt).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
   });
-  return `${minutes} min read · ${date}`;
+  return article.readTime ? `${article.readTime} · ${date}` : date;
 }
 
 function SkeletonCard() {
@@ -47,7 +41,7 @@ function SkeletonCard() {
   );
 }
 
-function PostCard({ article, category }: { article: PillarArticle; category: string }) {
+function PostCard({ article, category }: { article: ArticleCardData; category: string }) {
   return (
     <Link
       href={articleHref(article)}
@@ -89,7 +83,7 @@ export function BlogSlider({
   title: string;
   description: string;
   href: string;
-  articles: PillarArticle[];
+  articles: ArticleCardData[];
   loading?: boolean;
 }) {
   const posts = articles.slice(0, 8);
