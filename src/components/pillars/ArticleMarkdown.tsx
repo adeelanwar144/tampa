@@ -1,24 +1,25 @@
 import type { ReactNode } from "react";
 
-function renderInline(text: string): ReactNode[] {
+function renderInline(text: string, keyPrefix = ""): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(\*\*[^*]+?\*\*|\*[^*]+?\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
+  const pattern = /(\*\*[^*]+?\*\*|\*(?:[^*]|\[[^\]]*\]\([^)]+\))+?\*|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
   let last = 0;
   let key = 0;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text))) {
     if (match.index > last) nodes.push(text.slice(last, match.index));
     const token = match[0];
+    const nodeKey = `${keyPrefix}${key}`;
     if (token.startsWith("**")) {
-      nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
+      nodes.push(<strong key={nodeKey}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith("*")) {
-      nodes.push(<em key={key}>{token.slice(1, -1)}</em>);
+      nodes.push(<em key={nodeKey}>{renderInline(token.slice(1, -1), `${nodeKey}-`)}</em>);
     } else if (token.startsWith("![")) {
       const image = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       if (image) {
         nodes.push(
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={key} src={image[2]} alt={image[1]} className="w-full rounded-[10px]" />,
+          <img key={nodeKey} src={image[2]} alt={image[1]} className="w-full rounded-[10px]" />,
         );
       }
     } else {
@@ -36,7 +37,7 @@ function renderInline(text: string): ReactNode[] {
         }
         nodes.push(
           <a
-            key={key}
+            key={nodeKey}
             href={href}
             className="text-gulf-700 underline underline-offset-2 hover:text-gulf-500"
             {...(external
