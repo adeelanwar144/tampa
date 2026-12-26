@@ -24,5 +24,6 @@
       "bucket_name": "listing-content",
       "remote": true
     }
-  ]
+  ],
+  "previews": {}
 }
