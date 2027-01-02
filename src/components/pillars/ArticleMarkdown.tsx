@@ -103,6 +103,26 @@ export function faqJsonLd(markdown: string) {
   };
 }
 
+export function itemListJsonLd(markdown: string, pageUrl: string) {
+  const items = [...markdown.matchAll(/^##\s+(\d+)\.\s+(.+)$/gm)].map((match) => ({
+    name: match[2].trim(),
+    position: Number(match[1]),
+  }));
+  if (items.length < 3) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Things to do in Tampa",
+    url: pageUrl,
+    numberOfItems: items.length,
+    itemListElement: items.map((item) => ({
+      "@type": "ListItem",
+      position: item.position,
+      name: item.name,
+    })),
+  };
+}
+
 export function ArticleMarkdown({ markdown }: { markdown: string }) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];

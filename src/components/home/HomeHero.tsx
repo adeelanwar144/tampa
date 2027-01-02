@@ -6,7 +6,7 @@ const HERO_IMAGE =
 
 const PILLS = [
   { label: "Food & drink", href: "/food-and-drink" },
-  { label: "Things to do", href: "/things-to-do" },
+  { label: "Things to do in Tampa", href: "/things-to-do/things-to-do-in-tampa" },
   { label: "Neighborhoods", href: "/neighborhoods" },
 ] as const;
 

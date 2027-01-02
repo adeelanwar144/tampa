@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArticleCard } from "@/components/pillars/ArticleCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleHref } from "@/lib/pillars";
@@ -10,12 +11,14 @@ export function PillarHub({
   intro,
   path,
   articles,
+  featured,
 }: {
   title: string;
   dek: string;
-  intro?: string;
+  intro?: ReactNode;
   path: string;
   articles: PillarArticle[];
+  featured?: PillarArticle;
 }) {
   const groups = new Map<string, PillarArticle[]>();
   for (const article of articles) {
@@ -34,7 +37,7 @@ export function PillarHub({
           name: title,
           description: dek,
           path,
-          items: articles.map((article) => ({
+          items: [...(featured ? [featured] : []), ...articles].map((article) => ({
             name: article.title,
             path: articleHref(article),
           })),
@@ -66,7 +69,17 @@ export function PillarHub({
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {intro ? (
-          <p className="mx-auto mb-10 max-w-3xl text-ink-600 leading-relaxed">{intro}</p>
+          <div className="mx-auto mb-10 max-w-3xl text-ink-600 leading-relaxed">{intro}</div>
+        ) : null}
+        {featured ? (
+          <div className="mb-12">
+            <h2 className="font-display font-700 text-[22px] text-gulf-900 mb-5">
+              Things to do in Tampa
+            </h2>
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+              <ArticleCard article={featured} />
+            </div>
+          </div>
         ) : null}
         {articles.length === 0 ? (
           <div className="py-16 text-center">

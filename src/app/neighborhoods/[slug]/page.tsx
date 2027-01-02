@@ -82,6 +82,17 @@ export default async function NeighborhoodPage({
           {name}
         </h1>
         {copy ? <p className="text-ink-600 mb-4 max-w-3xl leading-relaxed">{copy}</p> : null}
+        {["downtown-tampa", "ybor-city", "channel-district", "hyde-park", "bayshore-ballast-point", "tampa-heights"].includes(
+          slug,
+        ) ? (
+          <p className="text-ink-600 mb-4 max-w-3xl leading-relaxed">
+            For the wider city list, see my guide to{" "}
+            <Link href="/things-to-do/things-to-do-in-tampa" className="text-gulf-700 underline underline-offset-2">
+              things to do in Tampa
+            </Link>
+            .
+          </p>
+        ) : null}
         <p className="text-ink-600 mb-8">
           {places.length} {places.length === 1 ? "place" : "places"} in this neighborhood
         </p>

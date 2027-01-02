@@ -40,8 +40,8 @@ const CLUSTERS: Array<{
       "tampa-attractions": "things-to-do",
     },
     labels: {
-      "things-to-do-in-tampa": "Favorite things to do in Tampa",
-      "tampa-attractions": "Tampa attractions directory",
+      "things-to-do-in-tampa": "Things to do in Tampa",
+      "tampa-attractions": "Tampa attractions and landmarks",
     },
   },
 ];
