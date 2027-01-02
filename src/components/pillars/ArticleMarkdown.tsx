@@ -77,13 +77,20 @@ function headingLevel(line: string): { level: number; text: string } | null {
 }
 
 function extractFaqs(markdown: string): { question: string; answer: string }[] {
-  const match = markdown.match(/^##\s+.*faq.*$/im);
+  const match = markdown.match(/^##\s+.*(?:faq|frequently asked).*$/im);
   if (!match || match.index == null) return [];
   const rest = markdown.slice(match.index);
   const next = rest.slice(match[0].length).search(/^##\s+/m);
   const section = next === -1 ? rest : rest.slice(0, match[0].length + next);
-  const parts = [...section.matchAll(/^###\s+(.+\?)\s*\n+([\s\S]*?)(?=^###\s+|\s*$)/gm)];
-  return parts.map((part) => ({
+  const headingFaqs = [...section.matchAll(/^###\s+(.+?)\s*\n+([\s\S]*?)(?=^###\s+|\s*$)/gm)];
+  if (headingFaqs.length > 0) {
+    return headingFaqs.map((part) => ({
+      question: part[1].trim(),
+      answer: part[2].trim().replace(/\s+/g, " "),
+    }));
+  }
+  const boldFaqs = [...section.matchAll(/^\*\*(.+?\?)\*\*\s*\n+([\s\S]*?)(?=^\*\*.+?\?\*\*|\s*$)/gm)];
+  return boldFaqs.map((part) => ({
     question: part[1].trim(),
     answer: part[2].trim().replace(/\s+/g, " "),
   }));
