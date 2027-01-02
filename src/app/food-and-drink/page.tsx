@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META["food-and-drink"];
 const description =
-  "Food guides: Ulele, The Pearl, both Yummy House spots, Yard House, Texas de Brazil, and Wright's Gourmet House. I wrote what to order and what to skip.";
+  "Tampa food and drink guides for Ulele, Yard House, Wright's Gourmet House, and more. Check hours, what to order, dress codes, and parking before you go out.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Tampa Food and Drink: Hours, Menus, Dress Codes and Tips",
   description,
   path: "/food-and-drink",
 });

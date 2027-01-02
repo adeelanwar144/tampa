@@ -5,16 +5,15 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { getNeighborhoodCounts, NEIGHBORHOODS } from "@/lib/listings";
 import { getArticlesByCategory } from "@/lib/pillars";
 import { neighborhoodSlug } from "@/data/neighborhoods";
-import { withSiteName } from "@/config/site";
 import { breadcrumbJsonLd, collectionJsonLd, pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 const description =
-  "Neighborhood pages for Ybor, Hyde Park, Seminole Heights, Bayshore, Westshore, and the rest of Tampa. Each one lists the places I've grouped there.";
+  "Tampa neighborhood pages cover Ybor, Hyde Park, Seminole Heights, Bayshore, and Westshore. Open one to see the places grouped there and plan a local stop.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName("Neighborhoods"),
+  title: "Tampa Neighborhoods: Ybor, Hyde Park, Westshore and Tips",
   description,
   path: "/neighborhoods",
 });

@@ -319,8 +319,8 @@ Return these items for every post, in this order.
 | Item | Rules |
 | --- | --- |
 | Slug | Exactly as given in the planner. |
-| Meta title | 50 to 60 characters. Starts with the primary keyword or puts it close to the front. |
-| Meta description | 140 to 160 characters. Includes the primary keyword, one specific hook from the post and a soft call to action ("Here's my guide", "plus parking tips"). |
+| Meta title | 55 to 59 characters. Starts with the primary keyword or puts it close to the front. Follow Section 9. |
+| Meta description | 150 to 157 characters. Includes the primary keyword, one specific hook from the post, a benefit, and a soft call to action. Follow Section 9. |
 | Primary keyword | As given. |
 | LSI keywords used | List each one and the section where it appears. |
 
@@ -369,7 +369,7 @@ Before returning a post, check every item below. If any answer is "no", fix it f
 
 - [ ] Is the primary keyword in the title, first 100 words, one H2, the FAQ, final thoughts and meta?
 - [ ] Is every LSI keyword used naturally, or listed as skipped in the editor notes?
-- [ ] Are the meta title and meta description the right length?
+- [ ] Are the meta title 55 to 59 characters and the meta description 150 to 157 characters?
 - [ ] Is the slug unchanged?
 
 **Readability**
@@ -377,3 +377,39 @@ Before returning a post, check every item below. If any answer is "no", fix it f
 - [ ] Are paragraphs 2 to 4 sentences, with mostly short sentences?
 - [ ] Are none of the banned phrases used?
 - [ ] Is there a featured image placeholder after the intro, describing the main subject, plus one after each numbered item or main section?
+
+## 9. Title and Meta CTR Rules
+
+Search titles and descriptions have to earn the click. Write them for the query a person actually types, using only facts the page supports.
+
+### Title rules
+
+- Keep the meta title between 55 and 59 characters. Count every character, including spaces and punctuation.
+- Put the primary keyword, or a close natural version of it, at the front.
+- Add one concrete hook the page can support: hours, a price or menu item, parking, a dress code, what to order, miles or drive time, a year when freshness matters, a number for a list, "near me" local cues, free, or local tips.
+- Do not add a site-name suffix such as "| Visit In Tampa" or "— Tampa Guide".
+- Do not use a generic pattern such as "X Tampa Guide", "Things to Do in Tampa | Tampa Guide", or "My Honest Guide" with no specific hook.
+- Keep every published title unique across the site.
+- Never invent hours, prices, dates, or a street the page does not state. If a place has both a district name and a street address, use both when the length allows.
+
+### Description rules
+
+- Keep the meta description between 150 and 157 characters.
+- Include the primary keyword, one specific fact from the page, a benefit, and a soft call to action such as "Check hours before you go" or "See the address first."
+- Match the search intent. If people search hours, lead with hours. If they search a dress code, name the dress code. If they search a drive, give the miles.
+
+### Good examples
+
+- Title: `International Plaza Tampa Hours: Mall Times, Parking 2027`
+- Title: `What Time Zone Is Tampa Florida? Eastern Time Zone 2027`
+- Title: `Yard House Tampa Hours: Water Street at 450 Channelside`
+- Title: `Wright's Gourmet House Tampa: Cuban, Hours and Tips`
+- Description: `Tampa is on Eastern Time: EDT in summer, EST in winter. See the 2027 clock-change dates, the 3-hour gap with LA, and which letters belong on a schedule.`
+
+### Bad examples
+
+- Title: `Things to Do in Tampa | Tampa Guide` — generic, no hook, site-style suffix.
+- Title: `Ulele Tampa Guide` — too short, no hours, dress code, or parking cue.
+- Title: `Yard House Tampa Hours: 450 Channelside Dr and 130 Taps` — drops the Water Street name people search and the article uses.
+- Description: `A practical directory of Tampa attractions.` — too short, no benefit, no call to action.
+- Title: `Best Mall in Tampa With Free Valet Every Day` — invents a claim the page does not support.

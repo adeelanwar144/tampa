@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META.shopping;
 const description =
-  "Shopping is my section for stores and markets around Tampa. The shopping directory lists the shops, from grocery stores to the everyday stops.";
+  "Shopping in Tampa means International Plaza, WestShore, and Hyde Park Village. Compare mall hours, addresses, and which centers sit outside the city first.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Shopping in Tampa Malls: Hours, Markets and Local Tips 2027",
   description,
   path: "/shopping",
 });

@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META["things-to-do"];
 const description =
-  "Guides to Tampa days I actually repeat: the Riverwalk, a Saturday plan, the Straz, Tampa Theatre, and ZooTampa. Start with the full city list.";
+  "Tampa activities for 2027 include museums, ZooTampa, weekend plans, and the St. Pete day trip. Check hours and tickets, then open the guide that fits.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName("Tampa activity guides"),
+  title: "Tampa Activities 2027: Museums, Zoo Visits and Day Trips",
   description,
   path: "/things-to-do",
 });

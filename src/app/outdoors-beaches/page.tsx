@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META["outdoors-beaches"];
 const description =
-  "Outdoors and beaches is for public parks and time on the water around Tampa. Park and water listings belong in the beaches and outdoors directory.";
+  "Tampa outdoors and beaches: the Riverwalk, four city bay beaches, and parks. See what the city actually has, plus where the nearby Gulf beaches really are.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Tampa Beaches and Outdoors: Riverwalk, Bay Parks and Tips",
   description,
   path: "/outdoors-beaches",
 });

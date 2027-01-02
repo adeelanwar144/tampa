@@ -15,9 +15,8 @@ import {
   placeHeading,
   placeMetaDescription,
   placeMetaTitle,
-  usableStoredDescription,
-  usableStoredTitle,
 } from "@/lib/directory-seo";
+import { placeSeoOverride } from "@/lib/place-seo-overrides";
 import { DEFAULT_OG_IMAGE, websiteHref } from "@/lib/seo";
 import { extractListingFact } from "@/lib/listing-fact";
 import { getListingContent, type ListingDayHours, type ListingSeoContent } from "@/lib/listing-content";
@@ -50,13 +49,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getListingContent(slug),
   ]);
 
-  const storedTitle = listing?.metaTitle.trim() ?? "";
-  const storedDescription = listing?.metaDescription.trim() ?? "";
-  const title = usableStoredTitle(storedTitle, place.slug) ? storedTitle : placeMetaTitle(place, peers);
+  const override = placeSeoOverride(place.slug);
+  const title = override?.title ?? placeMetaTitle(place, peers);
   const fact = listing ? extractListingFact(listing.contentHtml, place.name) : "";
-  const description = usableStoredDescription(storedDescription, place.slug)
-    ? storedDescription
-    : placeMetaDescription(place, peers, fact);
+  const description = override?.description ?? placeMetaDescription(place, peers, fact);
   const canonical = `${SITE_URL}/places/${place.slug}`;
   const image = place.images[0] || DEFAULT_OG_IMAGE.url;
 
