@@ -275,11 +275,11 @@ export function placeMetaDescription(place: Place, peers: Place[] = [], fact = "
 
 const CATEGORY_CLICK_TITLE: Record<CategorySlug, string> = {
   "food-drink": "Tampa Restaurants Near Me: Hours, Addresses and Tips",
-  "bars-nightlife": "Tampa Bars Near Me: Hours, Neighborhoods and Tips Now",
+  "bars-nightlife": "Tampa Bars Near Me: Hours, Neighborhoods and Local Tips",
   "beaches-outdoors": "Tampa Parks and Beaches Near Me: Hours and Local Tips",
   attractions: "Tampa Attractions Directory: Hours, Tickets and Tips",
   shopping: "Tampa Stores Near Me: Hours, Addresses and Local Tips",
-  services: "Tampa Local Services Near Me: Hours, Phones, Address",
+  services: "Tampa Local Services Near Me: Hours, Phones and Addresses",
   "hotels-lodging": "Tampa Hotels Directory: Neighborhoods, Phones and Tips",
 };
 

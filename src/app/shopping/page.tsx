@@ -8,7 +8,7 @@ const description =
   "Shopping in Tampa means International Plaza, WestShore, and Hyde Park Village. Compare mall hours, addresses, and which centers sit outside the city first.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Shopping in Tampa Malls: Hours, Markets and Local Tips Now",
+  title: "Shopping in Tampa Malls: Hours, Markets and Local Tips 2027",
   description,
   path: "/shopping",
 });

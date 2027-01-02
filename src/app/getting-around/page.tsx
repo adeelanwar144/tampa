@@ -8,7 +8,7 @@ const description =
   "Getting around Tampa: TPA arrival, the city-limits map, car rental, and the drives people mix up. Check the route, parking, and timing before you set out.";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Getting Around Tampa: TPA Airport, Map and Drive Tips Now",
+  title: "Getting Around Tampa: TPA Airport, City Map, Drive Tips",
   description,
   path: "/getting-around",
 });
