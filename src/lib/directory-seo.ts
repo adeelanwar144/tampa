@@ -43,8 +43,8 @@ function categoryCountLabel(category: CategorySlug, count: number): string {
 }
 
 const TITLE_MAX = 60;
-const DESC_MIN = 140;
-const DESC_MAX = 155;
+const DESC_MIN = 150;
+const DESC_MAX = 157;
 
 export function parsePage(value: string | undefined): number {
   const page = Number.parseInt(value ?? "1", 10);
@@ -146,23 +146,97 @@ export function canonicalUrl(
   return `${SITE_URL}${path}${qs ? `?${qs}` : ""}`;
 }
 
-export function placeMetaTitle(place: Place, peers: Place[] = []): string {
-  const preferred = preferredTitle(place);
-  const twins = peers.filter(
-    (peer) => peer.slug !== place.slug && preferredTitle(peer) === preferred,
-  );
-  if (twins.length === 0) return maybeBrand(preferred);
-
-  const atStreet = streetTitle(place);
-  const streetTwins = twins.filter((peer) => streetTitle(peer) === atStreet);
-  if (streetTwins.length === 0) return maybeBrand(atStreet);
-
+function clickTitle(place: Place): string {
+  const prefix = closedPrefix(place);
+  const name = listingSeoName(place.name);
+  const street = streetLine(place.address);
+  const city = placeCity(place.address);
   const neighborhood = place.neighborhood?.trim();
-  if (neighborhood) {
-    const withArea = streetTitle(place).replace(/ at .+$/, ` in ${neighborhood}`);
-    if (withArea !== streetTitle(place)) return maybeBrand(fitTitle(withArea));
+  const tails = [": Hours, Phone & Tips", ": Hours and Phone", ": Hours & Tips"];
+  const places = [
+    street ? `${street}, ${city}` : "",
+    neighborhood ? `${neighborhood}, ${city}` : "",
+    city,
+  ].filter(Boolean);
+
+  for (const where of places) {
+    for (const tail of tails) {
+      const title = `${prefix}${name} ${where}${tail}`;
+      if (title.length <= TITLE_MAX) return title;
+    }
   }
-  return maybeBrand(streetTitle(place));
+
+  const where = street || neighborhood || city;
+  const tail = ": Hours & Tips";
+  const room = TITLE_MAX - prefix.length - where.length - tail.length - 1;
+  return `${prefix}${truncateName(name, Math.max(8, room))} ${where}${tail}`;
+}
+
+function clickDescription(place: Place, fact = ""): string {
+  const name = truncateName(listingSeoName(place.name), 42);
+  const street = streetLine(place.address);
+  const city = placeCity(place.address);
+  const neighborhood = city === "Tampa" ? place.neighborhood?.trim() : "";
+  const where = [street, neighborhood, city].filter(Boolean).join(", ");
+  const hoursBit = Object.keys(place.hours ?? {}).length > 0
+    ? "Hours are listed on this page"
+    : "Call ahead to confirm hours";
+  const phoneBit = place.phone?.trim() ? ` Phone ${place.phone.trim()}.` : "";
+  const factBit = fact.trim()
+    ? ` ${fact.trim().replace(/[.!?]+$/g, "")}.`
+    : "";
+  const leads = [
+    `${name} is at ${where}.${phoneBit} ${hoursBit}.${factBit} See the address and local tips before you go.`,
+    `${name} at ${where}.${phoneBit} ${hoursBit}. Check the address and local tips before you visit.`,
+    `${name}, ${where}.${phoneBit} ${hoursBit}. Local tips before you go.`,
+  ];
+  for (const lead of leads) {
+    const text = lead.replace(/\s+/g, " ").trim();
+    if (text.length >= DESC_MIN && text.length <= DESC_MAX) return text;
+  }
+  return fitClickDescription(leads[1] ?? leads[0]);
+}
+
+function fitClickDescription(text: string): string {
+  let value = text.replace(/\s+/g, " ").trim();
+  if (!/[.!?]$/.test(value)) value += ".";
+  if (value.length > DESC_MAX) {
+    const sentences = value.split(/(?<=\.)\s+/);
+    value = sentences[0] ?? value;
+    if (!/[.!?]$/.test(value)) value += ".";
+  }
+  const pads = [
+    " Tips.",
+    " See tips.",
+    " Start here.",
+    " Check first.",
+    " Plan ahead.",
+    " Local tips inside.",
+    " Read the local tips.",
+    " Check hours and tips.",
+    " Local tips before you go.",
+    " Check hours before you visit.",
+    " See the address before you go.",
+  ];
+  if (value.length >= DESC_MIN && value.length <= DESC_MAX) return value;
+  for (const pad of pads) {
+    const next = `${value.replace(/[.!?]$/, "")}.${pad}`.replace(/\s+/g, " ").trim();
+    if (next.length >= DESC_MIN && next.length <= DESC_MAX) return next;
+  }
+  const closer = " Check the address, hours, and local tips before you visit.";
+  const next = `${value.replace(/[.!?]$/, "")}.${closer}`.replace(/\s+/g, " ").trim();
+  if (next.length >= DESC_MIN && next.length <= DESC_MAX) return next;
+  if (next.length > DESC_MAX) {
+    const cut = next.slice(0, DESC_MAX);
+    const space = cut.lastIndexOf(" ");
+    return `${cut.slice(0, space).replace(/[\s,;:]+$/g, "")}.`;
+  }
+  return next;
+}
+
+export function placeMetaTitle(place: Place, peers: Place[] = []): string {
+  void peers;
+  return clickTitle(place);
 }
 
 export function placeHeading(place: Place, peers: Place[] = []): string {
@@ -196,18 +270,25 @@ export function usableStoredDescription(description: string, slug: string): bool
 
 export function placeMetaDescription(place: Place, peers: Place[] = [], fact = ""): string {
   void peers;
-  return finishFromOptions(placeLeadOptions(place, fact), placeCity(place.address));
+  return clickDescription(place, fact);
 }
+
+const CATEGORY_CLICK_TITLE: Record<CategorySlug, string> = {
+  "food-drink": "Tampa Restaurants Near Me: Hours, Addresses and Tips",
+  "bars-nightlife": "Tampa Bars Near Me: Hours, Neighborhoods and Tips Now",
+  "beaches-outdoors": "Tampa Parks and Beaches Near Me: Hours and Local Tips",
+  attractions: "Tampa Attractions Directory: Hours, Tickets and Tips",
+  shopping: "Tampa Stores Near Me: Hours, Addresses and Local Tips",
+  services: "Tampa Local Services Near Me: Hours, Phones, Address",
+  "hotels-lodging": "Tampa Hotels Directory: Neighborhoods, Phones and Tips",
+};
 
 export function categoryMeta(category: CategorySlug, places: Place[], page = 1): {
   title: string;
   description: string;
 } {
   const label = CATEGORY_SEO_LABEL[category];
-  const title = withPageSuffix(
-    `${label} in Tampa, FL: ${places.length} ${categoryCountLabel(category, places.length)}`,
-    page,
-  );
+  const title = withPageSuffix(CATEGORY_CLICK_TITLE[category], page);
   return { title, description: categoryDescription(label, places, page) };
 }
 
@@ -215,8 +296,8 @@ export function neighborhoodMeta(name: string, places: Place[]): {
   title: string;
   description: string;
 } {
-  const full = `${name}, Tampa: Places to Eat, Shop & Visit`;
-  const title = full.length <= TITLE_MAX ? full : fitTitle(`${name}, Tampa: Places to Visit`);
+  const full = `${name} Tampa: Places to Eat, Shop and Visit`;
+  const title = full.length <= TITLE_MAX ? full : fitTitle(`${name}, Tampa: Local Places and Tips`);
   return { title, description: neighborhoodDescription(name, places) };
 }
 
@@ -224,7 +305,7 @@ export function directoryIndexMeta(places: Place[], page = 1): {
   title: string;
   description: string;
 } {
-  const title = withPageSuffix(`Tampa Directory: ${places.length} Places to Try`, page);
+  const title = withPageSuffix("Tampa Directory Near Me: Places to Eat, Shop and Visit", page);
   const kinds = topKinds(places, 3);
   const areas = topNeighborhoods(places, 3);
   const kindText = kinds.length ? joinList(kinds) : "food, shopping, and services";
@@ -250,7 +331,7 @@ export function placesIndexMeta(places: Place[], page = 1): {
   title: string;
   description: string;
 } {
-  const title = withPageSuffix(`Places in Tampa, FL: ${places.length} Places to Browse`, page);
+  const title = withPageSuffix("Places in Tampa Near Me: Hours, Addresses, Maps, Tips", page);
   const kinds = topKinds(places, 3);
   const areas = topNeighborhoods(places, 3);
   const kindText = kinds.length ? joinList(kinds) : "restaurants, shops, and services";

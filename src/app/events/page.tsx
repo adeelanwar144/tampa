@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META.events;
 const description =
-  "Sports and entertainment covers TPC Tampa Bay in Lutz, Topgolf, and Altitude in Drew Park. Open a guide for the hours and booking notes before you go.";
+  "Tampa events and sports guides for Bucs, Lightning, Rays, Topgolf, and festivals. Check tickets, parking, bag rules, and 2027 dates before you book a night.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Tampa Events 2027: Sports, Shows, Tickets and Parking Tips",
   description,
   path: "/events",
 });

@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META.guides;
 const description =
-  "Practical notes I keep for Tampa: the time zone, which zip code to write down, the Westshore Marriott, Westin, and Edition, plus the drive to Naples.";
+  "Tampa guides for Eastern Time, ZIP codes, hotels, and day-trip drives. Open one page when you need the fact, the address, or the mile count before you go.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Tampa Guides 2027: Time Zone, ZIP Codes, Hotels, Drives",
   description,
   path: "/guides",
 });

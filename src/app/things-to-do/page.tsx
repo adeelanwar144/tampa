@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META["things-to-do"];
 const description =
-  "My things-to-do notes cover the Riverwalk, a Saturday you can repeat, the Straz, Tampa Theatre, and ZooTampa at Lowry Park. Pick the one that fits the day.";
+  "Things to do in Tampa, from a Riverwalk walk to ZooTampa, the Straz, and Tampa Theatre. Open a guide for hours, parking, and the mix-ups that waste a day.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Things to Do in Tampa: Riverwalk, Zoo, Tickets and Tips",
   description,
   path: "/things-to-do",
 });

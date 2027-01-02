@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { PillarHub } from "@/components/pillars/PillarHub";
 import { getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
-import { withSiteName } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 
 const pillar = PILLAR_META["getting-around"];
 const description =
-  "Getting around Tampa: Tampa International Airport, reading the city map, and practical notes before you set out.";
+  "Getting around Tampa: TPA arrival, the city-limits map, car rental, and the drives people mix up. Check the route, parking, and timing before you set out.";
 
 export const metadata: Metadata = pageMetadata({
-  title: withSiteName(pillar.title),
+  title: "Getting Around Tampa: TPA Airport, Map and Drive Tips Now",
   description,
   path: "/getting-around",
 });
