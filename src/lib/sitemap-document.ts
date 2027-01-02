@@ -19,13 +19,13 @@ import type { PillarSlug } from "@/types";
  * Hubs and listing indexes also take a newer article or place timestamp when they have one.
  */
 const COPY_REVISED_AT: Record<string, string> = {
-  "/": "2026-11-02T14:53:59.000Z",
+  "/": "2027-01-02T15:00:00.000Z",
   "/about": "2026-10-22T00:25:53.000Z",
   "/contact": "2026-10-27T12:50:15.000Z",
   "/privacy-policy": "2026-10-27T12:50:15.000Z",
   "/terms": "2026-10-27T12:50:15.000Z",
   "/search": "2026-10-27T12:50:15.000Z",
-  "/things-to-do": "2026-10-27T12:50:15.000Z",
+  "/things-to-do": "2027-01-02T15:00:00.000Z",
   "/food-and-drink": "2026-10-27T12:50:15.000Z",
   "/events": "2026-10-27T14:04:06.000Z",
   "/guides": "2026-10-27T12:50:15.000Z",

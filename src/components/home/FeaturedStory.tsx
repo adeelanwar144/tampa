@@ -38,8 +38,13 @@ function OverlayCard({ article }: { article: ArticleCardData }) {
 }
 
 export function FeaturedStory() {
-  const published = getPublishedArticles().slice(0, 3).map(toArticleCard);
-  const [featured, ...rest] = published;
+  const published = getPublishedArticles();
+  const pillar = published.find((article) => article.slug === "things-to-do-in-tampa");
+  const others = published.filter((article) => article.slug !== "things-to-do-in-tampa").slice(0, 2);
+  const featuredList = [pillar, ...others]
+    .filter((article): article is NonNullable<typeof article> => Boolean(article))
+    .map(toArticleCard);
+  const [featured, ...rest] = featuredList;
   if (!featured) return null;
 
   return (
