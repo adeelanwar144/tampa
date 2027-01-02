@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { ArticleCard } from "@/components/pillars/ArticleCard";
 import { RelatedCluster } from "@/components/pillars/RelatedCluster";
-import { faqJsonLd } from "@/components/pillars/ArticleMarkdown";
+import { faqJsonLd, itemListJsonLd } from "@/components/pillars/ArticleMarkdown";
 import { eventJsonLd } from "@/lib/event-dates";
 import { articleDateModified, articleHref, getArticlesByPillar, PILLAR_META } from "@/lib/pillars";
 import type { PillarArticle } from "@/types";
@@ -62,6 +62,7 @@ export function ArticleLayout({
     { name: article.title, path: articleHref(article) },
   ]);
   const faqs = faqJsonLd(article.body);
+  const itemList = itemListJsonLd(article.body, `${SITE_URL}${articleHref(article)}`);
   const eventLd = eventJsonLd(article);
 
   return (
@@ -74,6 +75,7 @@ export function ArticleLayout({
       {faqs ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqs) }} />
       ) : null}
+      {itemList ? <JsonLd data={itemList} /> : null}
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },

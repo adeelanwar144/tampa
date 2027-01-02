@@ -4,7 +4,15 @@ import type { PillarSlug } from "@/types";
 
 export function PillarRail({ pillar }: { pillar: PillarSlug }) {
   const meta = PILLAR_META[pillar];
-  const stories = getArticlesByPillar(pillar).slice(0, 8).map(toArticleCard);
+  const pillarArticles = getArticlesByPillar(pillar);
+  const pinned =
+    pillar === "things-to-do"
+      ? [
+          ...pillarArticles.filter((article) => article.slug === "things-to-do-in-tampa"),
+          ...pillarArticles.filter((article) => article.slug !== "things-to-do-in-tampa"),
+        ]
+      : pillarArticles;
+  const stories = pinned.slice(0, 8).map(toArticleCard);
   if (stories.length < 2) return null;
 
   return (
